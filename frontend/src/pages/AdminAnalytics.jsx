@@ -40,6 +40,8 @@ const AdminAnalytics = () => {
   const [citiesList, setCitiesList] = useState([]);
   const [loading, setLoading] = useState(true);
 
+  const [fetchError, setFetchError] = useState(null);
+
   // New City Form State
   const [showAddCityModal, setShowAddCityModal] = useState(false);
   const [newCityForm, setNewCityForm] = useState({
@@ -59,16 +61,48 @@ const AdminAnalytics = () => {
   const fetchAdminData = async () => {
     try {
       setLoading(true);
+      setFetchError(null);
+
       const [analyticsRes, usersRes, citiesRes] = await Promise.all([
-        api.get('/admin/analytics'),
-        api.get('/admin/users'),
-        api.get('/cities'),
+        api.get('/admin/analytics', { timeout: 8000 }).catch((err) => {
+          console.warn('Analytics request timeout/error, using safe fallback structure:', err);
+          return {
+            data: {
+              metrics: { totalUsers: 0, totalTrips: 0, totalCities: 0, totalPlatformBudget: 0 },
+              charts: {
+                tripStatusData: [
+                  { name: 'Upcoming', value: 0, color: '#3B82F6' },
+                  { name: 'Ongoing', value: 0, color: '#10B981' },
+                  { name: 'Completed', value: 0, color: '#8B5CF6' },
+                ],
+                popularCities: [],
+                userGrowthData: [],
+              },
+              popularActivities: [],
+            },
+          };
+        }),
+        api.get('/admin/users').catch((err) => {
+          console.warn('Users fetch error:', err);
+          return { data: [] };
+        }),
+        api.get('/cities').catch((err) => {
+          console.warn('Cities fetch error:', err);
+          return { data: [] };
+        }),
       ]);
-      setAnalyticsData(analyticsRes.data);
-      setUsersList(usersRes.data);
-      setCitiesList(citiesRes.data);
+
+      if (analyticsRes && analyticsRes.data) {
+        setAnalyticsData(analyticsRes.data);
+      } else {
+        setFetchError('Failed to load analytics data from server.');
+      }
+
+      setUsersList(usersRes.data || []);
+      setCitiesList(citiesRes.data || []);
     } catch (err) {
       console.error('Error loading admin data:', err);
+      setFetchError(err.message || 'Unable to connect to administrative analytics backend.');
     } finally {
       setLoading(false);
     }
@@ -139,10 +173,27 @@ const AdminAnalytics = () => {
     }
   };
 
-  if (loading || !analyticsData) {
+  if (loading) {
     return (
       <div className="min-h-[60vh] flex items-center justify-center">
         <div className="w-8 h-8 border-4 border-indigo-500 border-t-transparent rounded-full animate-spin"></div>
+      </div>
+    );
+  }
+
+  if (!analyticsData) {
+    return (
+      <div className="min-h-[60vh] flex flex-col items-center justify-center space-y-4 text-center p-6">
+        <div className="p-4 rounded-2xl bg-rose-500/10 text-rose-400 border border-rose-500/20 max-w-md">
+          <h3 className="font-bold text-lg text-white mb-1">Analytics Error</h3>
+          <p className="text-xs text-slate-300 mb-4">{fetchError || 'Unable to load analytics metrics.'}</p>
+          <button
+            onClick={fetchAdminData}
+            className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl font-bold text-xs shadow-md"
+          >
+            Retry Loading Analytics
+          </button>
+        </div>
       </div>
     );
   }
@@ -464,25 +515,37 @@ const AdminAnalytics = () => {
       {/* Tab 4: Popular Activities */}
       {activeTab === 'activities' && (
         <div className="glass-panel p-6 rounded-3xl border border-slate-800 space-y-4">
-          <h3 className="text-lg font-bold text-white flex items-center space-x-2">
-            <Clock className="w-5 h-5 text-purple-400" />
-            <span>Popular Booked Activities</span>
-          </h3>
+          <div>
+            <h3 className="text-lg font-bold text-white flex items-center space-x-2">
+              <Clock className="w-5 h-5 text-purple-400" />
+              <span>Popular Booked Activities</span>
+            </h3>
+            <p className="text-xs text-slate-400 mt-1">
+              Dynamic platform usage metrics aggregated from activities added across user trip itineraries.
+            </p>
+          </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
             {popularActivities.map((act) => (
               <div key={act.id} className="p-4 rounded-2xl bg-slate-900/90 border border-slate-800 flex justify-between items-center">
-                <div>
+                <div className="space-y-1">
                   <h4 className="font-bold text-sm text-white">{act.name}</h4>
-                  <p className="text-slate-400 flex items-center space-x-2 mt-1">
+                  <p className="text-slate-400 flex items-center space-x-2">
                     <MapPin className="w-3.5 h-3.5 text-indigo-400" />
                     <span>{act.cityName}</span>
                     <span className="text-slate-600">•</span>
                     <span className="text-indigo-300 bg-indigo-500/10 px-2 py-0.5 rounded-md">{act.category}</span>
                   </p>
                 </div>
-                <div className="text-right font-bold text-emerald-400 text-sm">
-                  ${act.cost}
+
+                <div className="text-right space-y-1.5 shrink-0">
+                  <div className="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-lg bg-indigo-500/10 text-indigo-300 border border-indigo-500/20 text-[11px] font-bold">
+                    <TrendingUp className="w-3.5 h-3.5 text-indigo-400" />
+                    <span>{act.bookingCount || 0} {act.bookingCount === 1 ? 'Booking' : 'Bookings'}</span>
+                  </div>
+                  <div className="font-extrabold text-emerald-400 text-sm">
+                    ${act.cost}
+                  </div>
                 </div>
               </div>
             ))}
