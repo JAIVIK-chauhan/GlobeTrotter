@@ -1,0 +1,12 @@
+{
+  "name": "globetrotter",
+  "private": true,
+  "version": "1.0.0",
+  "workspaces": ["client", "server"],
+  "scripts": {
+    "dev": "concurrently \"npm exec --workspace client -- vite\" \"npm exec --workspace server -- nodemon server.js\"",
+    "seed": "npm run seed --workspace server",
+    "build": "npm exec --workspace client -- vite build"
+  },
+  "devDependencies": { "concurrently": "^9.1.2" }
+}

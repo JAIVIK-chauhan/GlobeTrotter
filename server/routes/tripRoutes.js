@@ -1,0 +1,17 @@
+import { Router } from 'express';
+import { addScheduledActivity, addStop, createTrip, deleteScheduledActivity, deleteStop, deleteTrip, duplicateTrip, getTrip, listTrips, reorderActivities, reorderStops, updateScheduledActivity, updateStop, updateTrip } from '../controllers/tripController.js';
+import { protect } from '../middleware/authMiddleware.js';
+const router = Router();
+router.use(protect);
+router.route('/').get(listTrips).post(createTrip);
+router.post('/:id/duplicate', duplicateTrip);
+router.put('/:id/stops/reorder', reorderStops);
+router.post('/:id/stops', addStop);
+router.put('/:id/stops/:stopId', updateStop);
+router.delete('/:id/stops/:stopId', deleteStop);
+router.put('/:id/stops/:stopId/activities/reorder', reorderActivities);
+router.post('/:id/stops/:stopId/activities', addScheduledActivity);
+router.put('/:id/stops/:stopId/activities/:itemId', updateScheduledActivity);
+router.delete('/:id/stops/:stopId/activities/:itemId', deleteScheduledActivity);
+router.route('/:id').get(getTrip).put(updateTrip).delete(deleteTrip);
+export default router;

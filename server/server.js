@@ -1,0 +1,21 @@
+import 'dotenv/config';
+import express from 'express';
+import cors from 'cors';
+import { connectDB } from './config/db.js';
+import authRoutes from './routes/authRoutes.js';
+import tripRoutes from './routes/tripRoutes.js';
+import discoveryRoutes from './routes/discoveryRoutes.js';
+const app = express();
+const allowedOrigin = (origin, callback) => {
+  if (!origin || /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(origin) || origin === process.env.CLIENT_URL) return callback(null, true);
+  callback(new Error('Origin not allowed by CORS'));
+};
+app.use(cors({ origin: allowedOrigin, credentials: true }));
+app.use(express.json());
+app.get('/api/health', (_, res) => res.json({ status: 'ok' }));
+app.use('/api/auth', authRoutes);
+app.use('/api/trips', tripRoutes);
+app.use('/api/discover', discoveryRoutes);
+app.use((err, _, res, __) => { console.error(err); res.status(500).json({ message: 'Something went wrong.' }); });
+const port = process.env.PORT || 5001;
+connectDB().then(() => app.listen(port, () => console.log(`API running on port ${port}`)));

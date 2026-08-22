@@ -1,0 +1,1 @@
+export default function SimplePage({title,text}){return <div className="mx-auto max-w-4xl px-5 pb-24 lg:px-10"><div className="rounded-3xl bg-white p-10 shadow-soft"><p className="text-sm font-semibold text-orange-600">GLOBETROTTER</p><h1 className="mt-2 font-display text-4xl">{title}</h1><p className="mt-4 text-slate-500">{text}</p></div></div>}
