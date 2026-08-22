@@ -76,7 +76,7 @@ const Dashboard = () => {
   });
 
   return (
-    <div className="space-y-12 pb-12">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 w-full space-y-12 pb-12">
       {/* Hero Banner Section */}
       <div className="relative rounded-3xl overflow-hidden glass-panel border border-slate-800 p-8 sm:p-12 shadow-2xl">
         <div
