@@ -26,7 +26,7 @@ const seedData = async () => {
     const adminUser = await User.create({
       firstName: 'Jinil',
       lastName: 'Admin',
-      email: 'jiniladmin', // Also allows string JinilAdmin login
+      email: 'jiniladmin',
       password: adminHashedPassword,
       role: 'admin',
       phone: '+1-800-ADMIN-GT',
@@ -55,7 +55,7 @@ const seedData = async () => {
 
     console.log(`Created Demo User: ${demoUser.email} (ID: ${demoUser._id})`);
 
-    // 3. Core 10 Cities Seed Data
+    // 3. Core 10 Cities Seed Data with verified reliable Unsplash image links
     const citiesData = [
       {
         name: 'Ahmedabad',
@@ -117,14 +117,6 @@ const seedData = async () => {
             duration: '1.5 hours',
             image: 'https://images.unsplash.com/photo-1566552881560-0be862a7c445?auto=format&fit=crop&w=500&q=80',
           },
-          {
-            name: 'Elephanta Caves Boat Excursion',
-            description: 'UNESCO rock-cut cave temples dedicated to Lord Shiva.',
-            category: 'History',
-            estimatedCost: 35,
-            duration: '4 hours',
-            image: 'https://images.unsplash.com/photo-1590050752117-238cb0fb12b1?auto=format&fit=crop&w=500&q=80',
-          },
         ],
       },
       {
@@ -143,22 +135,6 @@ const seedData = async () => {
             estimatedCost: 25,
             duration: '3 hours',
             image: 'https://images.unsplash.com/photo-1587474260584-136574528ed5?auto=format&fit=crop&w=500&q=80',
-          },
-          {
-            name: 'Qutub Minar Complex',
-            description: 'Visit the world\'s tallest brick minaret surrounded by ancient ruins.',
-            category: 'Architecture',
-            estimatedCost: 20,
-            duration: '2 hours',
-            image: 'https://images.unsplash.com/photo-1592635196078-9fdc757f27f4?auto=format&fit=crop&w=500&q=80',
-          },
-          {
-            name: 'Humayun\'s Tomb Gardens',
-            description: 'Precursor to the Taj Mahal with stunning Persian garden layouts.',
-            category: 'Culture',
-            estimatedCost: 20,
-            duration: '2 hours',
-            image: 'https://images.unsplash.com/photo-1605649487212-47bdab064df7?auto=format&fit=crop&w=500&q=80',
           },
         ],
       },
@@ -179,14 +155,6 @@ const seedData = async () => {
             duration: '3.5 hours',
             image: 'https://images.unsplash.com/photo-1477587458883-47145ed94245?auto=format&fit=crop&w=500&q=80',
           },
-          {
-            name: 'Hawa Mahal & City Palace',
-            description: 'Palace of Winds honeycomb windows and royal museum exhibits.',
-            category: 'Sightseeing',
-            estimatedCost: 25,
-            duration: '3 hours',
-            image: 'https://images.unsplash.com/photo-1603262110263-fb0112e7cc33?auto=format&fit=crop&w=500&q=80',
-          },
         ],
       },
       {
@@ -206,14 +174,6 @@ const seedData = async () => {
             duration: '3 hours',
             image: 'https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?auto=format&fit=crop&w=500&q=80',
           },
-          {
-            name: 'Fontainhas Latin Quarter Walk',
-            description: 'Colorful Portuguese colonial villas and artisan bakeries in Panaji.',
-            category: 'Culture',
-            estimatedCost: 15,
-            duration: '2 hours',
-            image: 'https://images.unsplash.com/photo-1588096344356-78b14e3924f3?auto=format&fit=crop&w=500&q=80',
-          },
         ],
       },
       {
@@ -222,7 +182,7 @@ const seedData = async () => {
         region: 'Asia',
         costIndex: 'Medium',
         popularity: 93,
-        image: 'https://images.unsplash.com/photo-1615836245337-f5b9b2303f1c?auto=format&fit=crop&w=800&q=80',
+        image: 'https://images.unsplash.com/photo-1599661046827-dacff0c0f09a?auto=format&fit=crop&w=800&q=80',
         description: 'The City of Lakes and Venice of the East, romantic royal palaces hovering over tranquil waters.',
         activities: [
           {
@@ -231,14 +191,6 @@ const seedData = async () => {
             category: 'Romantic',
             estimatedCost: 40,
             duration: '1.5 hours',
-            image: 'https://images.unsplash.com/photo-1615836245337-f5b9b2303f1c?auto=format&fit=crop&w=500&q=80',
-          },
-          {
-            name: 'City Palace Museum Tour',
-            description: 'Sprawling palace complex with ornate balconies and crystal gallery.',
-            category: 'History',
-            estimatedCost: 25,
-            duration: '3 hours',
             image: 'https://images.unsplash.com/photo-1599661046827-dacff0c0f09a?auto=format&fit=crop&w=500&q=80',
           },
         ],
@@ -260,14 +212,6 @@ const seedData = async () => {
             duration: '2 hours',
             image: 'https://images.unsplash.com/photo-1596176530529-78163a4f7af2?auto=format&fit=crop&w=500&q=80',
           },
-          {
-            name: 'Bangalore Palace & Heritage Trail',
-            description: 'Tudor-style royal mansion with vintage photography collections.',
-            category: 'History',
-            estimatedCost: 30,
-            duration: '2.5 hours',
-            image: 'https://images.unsplash.com/photo-1582510003544-4d00b7f74220?auto=format&fit=crop&w=500&q=80',
-          },
         ],
       },
       {
@@ -286,14 +230,6 @@ const seedData = async () => {
             estimatedCost: 75,
             duration: '3 hours',
             image: 'https://images.unsplash.com/photo-1502602898657-3e91760cbb34?auto=format&fit=crop&w=500&q=80',
-          },
-          {
-            name: 'Louvre Museum Masterpieces Tour',
-            description: 'See Mona Lisa, Venus de Milo, and thousands of world art treasures.',
-            category: 'Art',
-            estimatedCost: 65,
-            duration: '4 hours',
-            image: 'https://images.unsplash.com/photo-1499856871958-5b9627545d1a?auto=format&fit=crop&w=500&q=80',
           },
         ],
       },
@@ -340,7 +276,6 @@ const seedData = async () => {
     const insertedCities = await City.insertMany(citiesData);
     console.log(`Inserted ${insertedCities.length} core cities.`);
 
-    // Map inserted city names to ObjectIds
     const cityMap = {};
     insertedCities.forEach((c) => {
       cityMap[c.name] = c;

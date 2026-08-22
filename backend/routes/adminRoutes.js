@@ -120,6 +120,32 @@ router.get('/users', async (req, res) => {
   }
 });
 
+// @route   PUT /api/admin/users/:id/role
+// @desc    Promote or Demote user role ('user' | 'admin')
+// @access  Private / Admin
+router.put('/users/:id/role', async (req, res) => {
+  try {
+    const { role } = req.body;
+    if (!['user', 'admin'].includes(role)) {
+      return res.status(400).json({ message: 'Invalid role type. Must be user or admin.' });
+    }
+
+    const targetUser = await User.findById(req.params.id);
+    if (!targetUser) {
+      return res.status(404).json({ message: 'User not found' });
+    }
+
+    targetUser.role = role;
+    await targetUser.save();
+
+    const updatedUser = await User.findById(targetUser._id).select('-password');
+    res.json(updatedUser);
+  } catch (error) {
+    console.error('Admin update user role error:', error);
+    res.status(500).json({ message: 'Server error updating user role', error: error.message });
+  }
+});
+
 // @route   DELETE /api/admin/users/:id
 // @desc    Delete a user by admin
 // @access  Private / Admin
@@ -137,6 +163,81 @@ router.delete('/users/:id', async (req, res) => {
   } catch (error) {
     console.error('Admin delete user error:', error);
     res.status(500).json({ message: 'Server error deleting user', error: error.message });
+  }
+});
+
+// @route   POST /api/admin/cities
+// @desc    Create a new city destination (Admin)
+// @access  Private / Admin
+router.post('/cities', async (req, res) => {
+  try {
+    const { name, country, region, costIndex, popularity, image, description } = req.body;
+
+    if (!name || !country) {
+      return res.status(400).json({ message: 'Name and country are required' });
+    }
+
+    const city = await City.create({
+      name,
+      country,
+      region: region || 'Global',
+      costIndex: costIndex || 'Medium',
+      popularity: popularity || 85,
+      image: image || 'https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=800&q=80',
+      description: description || '',
+      activities: [],
+    });
+
+    res.status(201).json(city);
+  } catch (error) {
+    console.error('Admin create city error:', error);
+    res.status(500).json({ message: 'Server error creating city', error: error.message });
+  }
+});
+
+// @route   PUT /api/admin/cities/:id
+// @desc    Update a city destination & cost index (Admin)
+// @access  Private / Admin
+router.put('/cities/:id', async (req, res) => {
+  try {
+    const city = await City.findById(req.params.id);
+    if (!city) {
+      return res.status(404).json({ message: 'City not found' });
+    }
+
+    const { name, country, region, costIndex, popularity, image, description } = req.body;
+
+    if (name) city.name = name;
+    if (country) city.country = country;
+    if (region) city.region = region;
+    if (costIndex) city.costIndex = costIndex;
+    if (popularity !== undefined) city.popularity = popularity;
+    if (image) city.image = image;
+    if (description !== undefined) city.description = description;
+
+    const updated = await city.save();
+    res.json(updated);
+  } catch (error) {
+    console.error('Admin update city error:', error);
+    res.status(500).json({ message: 'Server error updating city', error: error.message });
+  }
+});
+
+// @route   DELETE /api/admin/cities/:id
+// @desc    Delete a city destination (Admin)
+// @access  Private / Admin
+router.delete('/cities/:id', async (req, res) => {
+  try {
+    const city = await City.findById(req.params.id);
+    if (!city) {
+      return res.status(404).json({ message: 'City not found' });
+    }
+
+    await City.findByIdAndDelete(req.params.id);
+    res.json({ message: 'City deleted successfully' });
+  } catch (error) {
+    console.error('Admin delete city error:', error);
+    res.status(500).json({ message: 'Server error deleting city', error: error.message });
   }
 });
 

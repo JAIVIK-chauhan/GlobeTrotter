@@ -57,7 +57,6 @@ const CitySearch = () => {
 
   const handleToggleSave = async (cityId) => {
     await toggleSaveDestination(cityId);
-    // Reload cities list to reflect state
     const params = { search, region, costIndex, category, sort };
     const { data } = await api.get('/cities', { params });
     setCities(data);
@@ -184,7 +183,14 @@ const CitySearch = () => {
               >
                 {/* Header Image */}
                 <div className="relative h-56 overflow-hidden">
-                  <img src={city.image} alt={city.name} className="w-full h-full object-cover" />
+                  <img
+                    src={city.image}
+                    alt={city.name}
+                    className="w-full h-full object-cover"
+                    onError={(e) => {
+                      e.target.src = 'https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=800&q=80';
+                    }}
+                  />
                   <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/20 to-transparent"></div>
 
                   <button

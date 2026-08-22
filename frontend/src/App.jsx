@@ -19,7 +19,7 @@ import Community from './pages/Community';
 import CalendarView from './pages/CalendarView';
 import AdminAnalytics from './pages/AdminAnalytics';
 
-// Protected Route Guard
+// Protected Route Guard for Regular Users
 const ProtectedRoute = ({ children }) => {
   const { user, loading } = useContext(AuthContext);
   if (loading) {
@@ -51,7 +51,7 @@ const AdminRoute = ({ children }) => {
   return children;
 };
 
-// Root View Handler (Landing Page if guest, Dashboard if logged in)
+// Root View Handler (Landing Page if guest, Admin Panel if admin, Dashboard if regular user)
 const RootView = () => {
   const { user, loading } = useContext(AuthContext);
   if (loading) {
@@ -61,7 +61,9 @@ const RootView = () => {
       </div>
     );
   }
-  return user ? <Dashboard /> : <LandingPage />;
+  if (!user) return <LandingPage />;
+  if (user.role === 'admin') return <Navigate to="/admin" replace />;
+  return <Dashboard />;
 };
 
 function App() {
@@ -72,7 +74,7 @@ function App() {
           <Navbar />
           <main className="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 w-full">
             <Routes>
-              {/* Root View (Landing if guest, Dashboard if logged in) */}
+              {/* Root View (Landing if guest, Admin Panel if admin, Dashboard if user) */}
               <Route path="/" element={<RootView />} />
 
               {/* Public Routes */}

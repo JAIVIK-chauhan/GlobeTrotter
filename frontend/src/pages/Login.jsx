@@ -1,11 +1,11 @@
 import React, { useState, useContext } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { AuthContext } from '../context/AuthContext';
-import { Compass, Mail, Lock, LogIn, ArrowRight, AlertCircle, ShieldCheck, UserCheck } from 'lucide-react';
+import { Compass, Mail, Lock, LogIn, ArrowRight, AlertCircle } from 'lucide-react';
 
 const Login = () => {
-  const [email, setEmail] = useState('JinilAdmin');
-  const [password, setPassword] = useState('jinil1234');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [forgotModal, setForgotModal] = useState(false);
@@ -34,7 +34,7 @@ const Login = () => {
       }
     } catch (err) {
       console.error('Login error:', err);
-      setError(err.response?.data?.message || 'Invalid credentials. Try JinilAdmin or demo@globetrotter.com');
+      setError(err.response?.data?.message || 'Invalid username/email or password.');
     } finally {
       setLoading(false);
     }
@@ -61,45 +61,6 @@ const Login = () => {
           <p className="text-sm text-slate-400 mt-1">Sign in to manage your multi-city itineraries</p>
         </div>
 
-        {/* Demo Credentials Box */}
-        <div className="mb-6 p-4 rounded-2xl bg-slate-900/90 border border-indigo-500/30 text-xs space-y-3">
-          <span className="font-bold text-indigo-300 uppercase tracking-wider block">Pre-configured Login Accounts:</span>
-
-          <div
-            onClick={() => {
-              setEmail('JinilAdmin');
-              setPassword('jinil1234');
-            }}
-            className="p-2.5 rounded-xl bg-indigo-950/40 border border-indigo-500/30 hover:border-indigo-400 cursor-pointer flex items-center justify-between transition-colors"
-          >
-            <div className="flex items-center space-x-2">
-              <ShieldCheck className="w-4 h-4 text-purple-400" />
-              <div>
-                <span className="font-bold text-white">Super Admin: </span>
-                <code className="text-indigo-200">JinilAdmin</code>
-              </div>
-            </div>
-            <span className="text-[10px] bg-purple-500/20 text-purple-300 px-2 py-0.5 rounded font-mono">jinil1234</span>
-          </div>
-
-          <div
-            onClick={() => {
-              setEmail('demo@globetrotter.com');
-              setPassword('password123');
-            }}
-            className="p-2.5 rounded-xl bg-slate-950 border border-slate-800 hover:border-slate-700 cursor-pointer flex items-center justify-between transition-colors"
-          >
-            <div className="flex items-center space-x-2">
-              <UserCheck className="w-4 h-4 text-emerald-400" />
-              <div>
-                <span className="font-bold text-white">Regular User: </span>
-                <code className="text-slate-300">demo@globetrotter.com</code>
-              </div>
-            </div>
-            <span className="text-[10px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded font-mono">password123</span>
-          </div>
-        </div>
-
         {error && (
           <div className="mb-4 p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-400 text-sm flex items-center space-x-2">
             <AlertCircle className="w-4 h-4 shrink-0" />
@@ -116,7 +77,7 @@ const Login = () => {
                 type="text"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="JinilAdmin or demo@globetrotter.com"
+                placeholder="Enter your username or email"
                 required
                 className="w-full pl-10 pr-4 py-3 bg-slate-900/90 border border-slate-800 rounded-xl text-slate-100 placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 text-sm"
               />
@@ -197,7 +158,7 @@ const Login = () => {
                     type="text"
                     value={forgotEmail}
                     onChange={(e) => setForgotEmail(e.target.value)}
-                    placeholder="JinilAdmin or you@example.com"
+                    placeholder="you@example.com"
                     required
                     className="w-full px-4 py-2.5 bg-slate-900 border border-slate-800 rounded-xl text-white text-sm focus:outline-none focus:border-indigo-500"
                   />

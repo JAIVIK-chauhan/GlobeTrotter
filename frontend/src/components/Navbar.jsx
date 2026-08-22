@@ -30,11 +30,9 @@ const Navbar = () => {
 
   const isAdmin = user && user.role === 'admin';
 
-  // Navigation Links based on Auth state
-  const guestNavLinks = [
-    { name: 'Home', path: '/', icon: Home },
-    { name: 'Explore Cities', path: '/search', icon: MapPin },
-    { name: 'Community', path: '/community', icon: Users },
+  // Navigation Links based on role
+  const adminNavLinks = [
+    { name: 'Admin Control Panel', path: '/admin', icon: BarChart3 },
   ];
 
   const userNavLinks = [
@@ -45,11 +43,13 @@ const Navbar = () => {
     { name: 'Community', path: '/community', icon: Users },
   ];
 
-  if (isAdmin) {
-    userNavLinks.push({ name: 'Admin Analytics', path: '/admin', icon: BarChart3, admin: true });
-  }
+  const guestNavLinks = [
+    { name: 'Home', path: '/', icon: Home },
+    { name: 'Explore Cities', path: '/search', icon: MapPin },
+    { name: 'Community', path: '/community', icon: Users },
+  ];
 
-  const activeNavLinks = user ? userNavLinks : guestNavLinks;
+  const activeNavLinks = !user ? guestNavLinks : isAdmin ? adminNavLinks : userNavLinks;
 
   const isActive = (path) => location.pathname === path;
 
@@ -58,7 +58,7 @@ const Navbar = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           {/* Logo */}
-          <Link to="/" className="flex items-center space-x-3 group">
+          <Link to={isAdmin ? '/admin' : '/'} className="flex items-center space-x-3 group">
             <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 via-purple-600 to-sky-400 p-0.5 shadow-lg shadow-indigo-500/20 group-hover:scale-105 transition-transform duration-200">
               <div className="w-full h-full bg-slate-950 rounded-[10px] flex items-center justify-center">
                 <Compass className="w-5 h-5 text-indigo-400 group-hover:rotate-45 transition-transform duration-300" />
@@ -67,7 +67,7 @@ const Navbar = () => {
             <div>
               <span className="text-xl font-bold gradient-text tracking-wide">Globe Trotter</span>
               <span className="hidden sm:inline-block ml-2 text-[10px] uppercase font-semibold tracking-widest px-2 py-0.5 rounded-full bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
-                PRO
+                {isAdmin ? 'ADMIN' : 'PRO'}
               </span>
             </div>
           </Link>
@@ -89,11 +89,6 @@ const Navbar = () => {
                 >
                   <Icon className={`w-4 h-4 ${active ? 'text-indigo-400' : 'text-slate-400'}`} />
                   <span>{link.name}</span>
-                  {link.admin && (
-                    <span className="px-1.5 py-0.5 text-[9px] bg-purple-500/20 text-purple-300 rounded font-bold uppercase tracking-wider">
-                      Admin
-                    </span>
-                  )}
                 </Link>
               );
             })}
@@ -101,7 +96,8 @@ const Navbar = () => {
 
           {/* Right Action CTA & Profile */}
           <div className="hidden md:flex items-center space-x-4">
-            {user && (
+            {/* Show Plan a Trip CTA ONLY for regular users */}
+            {user && !isAdmin && (
               <Link
                 to="/create-trip"
                 className="gradient-button text-white px-4 py-2 rounded-lg text-sm font-semibold flex items-center space-x-2 shadow-md shadow-indigo-600/20 hover:scale-[1.02] active:scale-[0.98]"
@@ -126,8 +122,14 @@ const Navbar = () => {
                     <span className="text-xs font-semibold text-slate-200 leading-tight">
                       {user.firstName}
                     </span>
-                    <span className="text-[10px] text-indigo-400 uppercase font-bold tracking-wider">
-                      {user.role}
+                    <span
+                      className={`text-[9px] uppercase font-bold tracking-wider px-1.5 py-0.2 rounded ${
+                        isAdmin
+                          ? 'bg-purple-500/20 text-purple-300 border border-purple-500/30'
+                          : 'text-indigo-400'
+                      }`}
+                    >
+                      {isAdmin ? 'Super Admin' : 'Traveler'}
                     </span>
                   </div>
                 </Link>
@@ -187,16 +189,11 @@ const Navbar = () => {
               >
                 <Icon className="w-5 h-5 text-indigo-400" />
                 <span>{link.name}</span>
-                {link.admin && (
-                  <span className="ml-auto px-2 py-0.5 text-[10px] bg-purple-500/20 text-purple-300 rounded font-bold">
-                    Admin
-                  </span>
-                )}
               </Link>
             );
           })}
           <div className="pt-3 border-t border-slate-800 flex flex-col space-y-2">
-            {user && (
+            {user && !isAdmin && (
               <Link
                 to="/create-trip"
                 onClick={() => setMobileMenuOpen(false)}
@@ -219,7 +216,7 @@ const Navbar = () => {
                     alt={user.firstName}
                     className="w-8 h-8 rounded-full object-cover"
                   />
-                  <span>{user.firstName} ({user.role})</span>
+                  <span>{user.firstName} ({isAdmin ? 'Admin' : 'User'})</span>
                 </Link>
                 <button
                   onClick={() => {

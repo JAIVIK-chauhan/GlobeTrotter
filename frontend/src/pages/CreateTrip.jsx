@@ -6,16 +6,24 @@ import {
   Compass,
   Calendar,
   DollarSign,
-  Image as ImageIcon,
-  FileText,
   MapPin,
   Plus,
   Sparkles,
   Check,
   ArrowRight,
   AlertCircle,
-  Clock,
+  Image as ImageIcon,
+  CheckCircle,
 } from 'lucide-react';
+
+const COVER_PRESETS = [
+  { id: 1, name: 'Paris Eiffel', url: 'https://images.unsplash.com/photo-1502602898657-3e91760cbb34?auto=format&fit=crop&w=1200&q=80' },
+  { id: 2, name: 'Jaipur Fort', url: 'https://images.unsplash.com/photo-1477587458883-47145ed94245?auto=format&fit=crop&w=1200&q=80' },
+  { id: 3, name: 'Tropical Sunset', url: 'https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?auto=format&fit=crop&w=1200&q=80' },
+  { id: 4, name: 'Dubai Skyline', url: 'https://images.unsplash.com/photo-1512453979798-5ea266f8880c?auto=format&fit=crop&w=1200&q=80' },
+  { id: 5, name: 'Mountain Odyssey', url: 'https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=1200&q=80' },
+  { id: 6, name: 'Udaipur Palace', url: 'https://images.unsplash.com/photo-1599661046827-dacff0c0f09a?auto=format&fit=crop&w=1200&q=80' },
+];
 
 const CreateTrip = () => {
   const { user } = useContext(AuthContext);
@@ -27,7 +35,7 @@ const CreateTrip = () => {
     startDate: new Date().toISOString().split('T')[0],
     endDate: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
     budget: 1500,
-    coverImage: 'https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=1200&q=80',
+    coverImage: COVER_PRESETS[0].url,
     isPublic: true,
   });
 
@@ -54,10 +62,17 @@ const CreateTrip = () => {
   };
 
   const toggleSelectCity = (city) => {
+    let updated;
     if (selectedCities.some((c) => c._id === city._id)) {
-      setSelectedCities(selectedCities.filter((c) => c._id !== city._id));
+      updated = selectedCities.filter((c) => c._id !== city._id);
     } else {
-      setSelectedCities([...selectedCities, city]);
+      updated = [...selectedCities, city];
+    }
+    setSelectedCities(updated);
+
+    // Auto-update cover image to the first selected city's image if available
+    if (updated.length > 0 && updated[0].image) {
+      setFormData((prev) => ({ ...prev, coverImage: updated[0].image }));
     }
   };
 
@@ -73,25 +88,26 @@ const CreateTrip = () => {
     try {
       setLoading(true);
 
-      // Create initial stops from selected cities
       const stops = selectedCities.map((city, idx) => ({
         city: city._id,
         startDate: formData.startDate,
         endDate: formData.endDate,
         stopOrder: idx + 1,
         budget: Math.floor((formData.budget || 1000) / (selectedCities.length || 1)),
-        activities: city.activities ? city.activities.map(a => ({
-          activityId: a._id,
-          name: a.name,
-          time: '10:00 AM',
-          cost: a.estimatedCost || 0,
-          notes: a.description || ''
-        })) : []
+        activities: city.activities
+          ? city.activities.map((a) => ({
+              activityId: a._id,
+              name: a.name,
+              time: '10:00 AM',
+              cost: a.estimatedCost || 0,
+              notes: a.description || '',
+            }))
+          : [],
       }));
 
       const payload = {
         ...formData,
-        userId: user ? user._id : '6a894a6da1ab3bc204cc6aa8',
+        userId: user ? user._id : '6a8966151869cd6c6abed7e0',
         stops,
       };
 
@@ -110,7 +126,7 @@ const CreateTrip = () => {
       <div className="glass-panel p-8 rounded-3xl shadow-2xl space-y-8">
         {/* Header */}
         <div className="border-b border-slate-800 pb-6">
-          <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-indigo-500/10 text-indigo-400 text-xs font-semibold mb-3 border border-indigo-500/30">
+          <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-indigo-500/10 text-indigo-400 text-xs font-semibold mb-3 border border-indigo-500/20">
             <Sparkles className="w-3.5 h-3.5" />
             <span>Screen 4: Create a New Trip</span>
           </div>
@@ -206,18 +222,37 @@ const CreateTrip = () => {
               ></textarea>
             </div>
 
-            <div>
-              <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">Cover Banner Image URL</label>
-              <div className="relative">
-                <ImageIcon className="w-5 h-5 text-slate-500 absolute left-3 top-3.5" />
-                <input
-                  type="url"
-                  name="coverImage"
-                  value={formData.coverImage}
-                  onChange={handleChange}
-                  placeholder="https://images.unsplash.com/..."
-                  className="w-full pl-10 pr-4 py-3 bg-slate-900 border border-slate-800 rounded-xl text-white placeholder-slate-500 text-sm focus:outline-none focus:border-indigo-500"
-                />
+            {/* Predefined Cover Photo Picker */}
+            <div className="space-y-3">
+              <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider">
+                Select Cover Header Preset
+              </label>
+              <div className="grid grid-cols-2 sm:grid-cols-6 gap-3">
+                {COVER_PRESETS.map((preset) => {
+                  const isSelected = formData.coverImage === preset.url;
+                  return (
+                    <div
+                      key={preset.id}
+                      onClick={() => setFormData({ ...formData, coverImage: preset.url })}
+                      className={`relative h-20 rounded-xl overflow-hidden cursor-pointer border transition-all ${
+                        isSelected
+                          ? 'border-indigo-500 ring-2 ring-indigo-500/50 scale-105'
+                          : 'border-slate-800 opacity-70 hover:opacity-100'
+                      }`}
+                    >
+                      <img src={preset.url} alt={preset.name} className="w-full h-full object-cover" />
+                      <div className="absolute inset-0 bg-slate-950/40"></div>
+                      <span className="absolute bottom-1.5 left-1.5 text-[10px] font-bold text-white truncate max-w-[90%]">
+                        {preset.name}
+                      </span>
+                      {isSelected && (
+                        <div className="absolute top-1.5 right-1.5 w-4 h-4 rounded-full bg-indigo-600 flex items-center justify-center text-white">
+                          <Check className="w-2.5 h-2.5" />
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
               </div>
             </div>
 
@@ -265,7 +300,14 @@ const CreateTrip = () => {
                     }`}
                   >
                     <div className="h-28 relative">
-                      <img src={city.image} alt={city.name} className="w-full h-full object-cover" />
+                      <img
+                        src={city.image}
+                        alt={city.name}
+                        className="w-full h-full object-cover"
+                        onError={(e) => {
+                          e.target.src = 'https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=500&q=80';
+                        }}
+                      />
                       <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/40 to-transparent"></div>
 
                       <div className="absolute top-2 right-2">

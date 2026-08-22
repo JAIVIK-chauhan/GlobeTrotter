@@ -38,13 +38,14 @@ const Dashboard = () => {
         const citiesRes = await api.get('/cities');
         setCities(citiesRes.data);
 
-        // Fetch user's trips if logged in or demo user
-        const targetUserId = user?._id || '6a894a6da1ab3bc204cc6aa8';
-        try {
-          const tripsRes = await api.get(`/trips/user/${targetUserId}`);
-          setTrips(tripsRes.data);
-        } catch (e) {
-          // If demo user ID not found yet, fallback cleanly
+        // Fetch user's trips if logged in
+        if (user) {
+          try {
+            const tripsRes = await api.get(`/trips/user/${user._id}`);
+            setTrips(tripsRes.data);
+          } catch (e) {
+            // Fallback cleanly
+          }
         }
       } catch (err) {
         console.error('Error loading dashboard:', err);
@@ -189,9 +190,12 @@ const Dashboard = () => {
               >
                 <div className="relative h-40 overflow-hidden">
                   <img
-                    src={trip.coverImage || 'https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=800&q=80'}
+                    src={trip.coverImage}
                     alt={trip.name}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                    onError={(e) => {
+                      e.target.src = 'https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=800&q=80';
+                    }}
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-transparent to-transparent"></div>
                   <span
@@ -328,6 +332,9 @@ const Dashboard = () => {
                   src={city.image}
                   alt={city.name}
                   className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                  onError={(e) => {
+                    e.target.src = 'https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=800&q=80';
+                  }}
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-transparent to-transparent"></div>
 

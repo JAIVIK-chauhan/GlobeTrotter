@@ -30,6 +30,7 @@ app.use('/api/auth', require('./routes/authRoutes'));
 app.use('/api/cities', require('./routes/cityRoutes'));
 app.use('/api/trips', require('./routes/tripRoutes'));
 app.use('/api/admin', require('./routes/adminRoutes'));
+app.use('/api/community', require('./routes/communityRoutes'));
 
 // 404 Route Handler
 app.use((req, res, next) => {
