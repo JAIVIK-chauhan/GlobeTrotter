@@ -71,21 +71,97 @@ router.get('/analytics', async (req, res) => {
       { month: 'Aug', users: totalUsers > 1200 ? totalUsers : 1240, trips: totalTrips > 1000 ? totalTrips : 1050 },
     ];
 
-    // Top Activities
-    const dbCities = await City.find({});
-    const allActivities = [];
-    dbCities.forEach((city) => {
-      city.activities.forEach((act) => {
-        allActivities.push({
-          id: act._id,
-          name: act.name,
-          cityName: city.name,
-          category: act.category,
-          cost: act.estimatedCost,
-          duration: act.duration,
+    // Top Booked Activities (Dynamic Aggregation on Trip collection with Safe Fallback)
+    let popularActivities = [];
+    try {
+      const activityAggregation = await Trip.aggregate([
+        { $unwind: '$stops' },
+        { $unwind: '$stops.activities' },
+        {
+          $group: {
+            _id: {
+              name: '$stops.activities.name',
+              city: '$stops.city',
+            },
+            activityId: { $first: '$stops.activities.activityId' },
+            bookingCount: { $sum: 1 },
+            cost: { $first: '$stops.activities.cost' },
+          },
+        },
+        { $sort: { bookingCount: -1 } },
+        { $limit: 10 },
+        {
+          $lookup: {
+            from: 'cities',
+            localField: '_id.city',
+            foreignField: '_id',
+            as: 'cityInfo',
+          },
+        },
+        { $unwind: { path: '$cityInfo', preserveNullAndEmptyArrays: true } },
+      ]);
+
+      const dbCities = await City.find({});
+
+      popularActivities = activityAggregation.map((item, index) => {
+        let category = 'Activity';
+        if (item.cityInfo && item.cityInfo.activities) {
+          const matchedAct = item.cityInfo.activities.find(
+            (a) =>
+              (a._id && item.activityId && a._id.toString() === item.activityId.toString()) ||
+              (a.name && item._id.name && a.name.toLowerCase() === item._id.name.toLowerCase())
+          );
+          if (matchedAct && matchedAct.category) {
+            category = matchedAct.category;
+          }
+        }
+
+        return {
+          id: item.activityId ? item.activityId.toString() : `act-${index}-${item._id.name}`,
+          name: item._id.name,
+          cityName: item.cityInfo ? item.cityInfo.name : 'Global Destination',
+          category,
+          cost: item.cost || 0,
+          bookingCount: item.bookingCount,
+        };
+      });
+
+      // Supplement with unbooked city activities if trip bookings are fewer than 8
+      if (popularActivities.length < 8) {
+        dbCities.forEach((city) => {
+          city.activities.forEach((act) => {
+            if (!popularActivities.some((p) => p.name.toLowerCase() === act.name.toLowerCase())) {
+              popularActivities.push({
+                id: act._id.toString(),
+                name: act.name,
+                cityName: city.name,
+                category: act.category || 'Sightseeing',
+                cost: act.estimatedCost || 0,
+                bookingCount: 0,
+              });
+            }
+          });
+        });
+      }
+
+      popularActivities = popularActivities.sort((a, b) => b.bookingCount - a.bookingCount).slice(0, 10);
+    } catch (aggErr) {
+      console.error('Activity aggregation failed, falling back to basic city activities:', aggErr);
+      const dbCities = await City.find({});
+      dbCities.forEach((city) => {
+        city.activities.forEach((act) => {
+          popularActivities.push({
+            id: act._id.toString(),
+            name: act.name,
+            cityName: city.name,
+            category: act.category || 'Sightseeing',
+            cost: act.estimatedCost || 0,
+            bookingCount: 0,
+          });
         });
       });
-    });
+      popularActivities = popularActivities.slice(0, 10);
+    }
 
     res.json({
       metrics: {
@@ -99,7 +175,7 @@ router.get('/analytics', async (req, res) => {
         popularCities,
         userGrowthData,
       },
-      popularActivities: allActivities.slice(0, 8),
+      popularActivities,
     });
   } catch (error) {
     console.error('Admin analytics error:', error);
