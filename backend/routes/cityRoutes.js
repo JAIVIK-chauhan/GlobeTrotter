@@ -2,7 +2,7 @@ const express = require('express');
 const router = express.Router();
 const City = require('../models/City');
 const User = require('../models/User');
-const { protect, optionalAuth } = require('../middleware/authMiddleware');
+const { protect, adminOnly, optionalAuth } = require('../middleware/authMiddleware');
 
 // @route   GET /api/cities
 // @desc    Get all cities with search, filter, and sort capabilities
@@ -68,8 +68,8 @@ router.get('/:id', async (req, res) => {
 
 // @route   POST /api/cities
 // @desc    Create a new city destination
-// @access  Public / Admin
-router.post('/', async (req, res) => {
+// @access  Private / Admin Only
+router.post('/', protect, adminOnly, async (req, res) => {
   try {
     const { name, country, region, costIndex, popularity, image, description, activities } = req.body;
 
@@ -102,8 +102,8 @@ router.post('/', async (req, res) => {
 
 // @route   POST /api/cities/:id/activities
 // @desc    Add an activity to a city
-// @access  Public / Admin
-router.post('/:id/activities', async (req, res) => {
+// @access  Private / Admin Only
+router.post('/:id/activities', protect, adminOnly, async (req, res) => {
   try {
     const city = await City.findById(req.params.id);
     if (!city) {

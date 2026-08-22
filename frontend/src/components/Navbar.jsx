@@ -8,12 +8,13 @@ import {
   Users,
   BarChart3,
   PlusCircle,
-  User as UserIcon,
   LogOut,
   Sparkles,
   Menu,
   X,
   Layers,
+  ShieldCheck,
+  Home,
 } from 'lucide-react';
 
 const Navbar = () => {
@@ -27,19 +28,33 @@ const Navbar = () => {
     navigate('/login');
   };
 
-  const navLinks = [
+  const isAdmin = user && user.role === 'admin';
+
+  // Navigation Links based on Auth state
+  const guestNavLinks = [
+    { name: 'Home', path: '/', icon: Home },
+    { name: 'Explore Cities', path: '/search', icon: MapPin },
+    { name: 'Community', path: '/community', icon: Users },
+  ];
+
+  const userNavLinks = [
     { name: 'Dashboard', path: '/', icon: Compass },
     { name: 'My Trips', path: '/trips', icon: Layers },
     { name: 'Explore Cities', path: '/search', icon: MapPin },
     { name: 'Calendar', path: '/calendar', icon: Calendar },
     { name: 'Community', path: '/community', icon: Users },
-    { name: 'Analytics', path: '/admin', icon: BarChart3 },
   ];
+
+  if (isAdmin) {
+    userNavLinks.push({ name: 'Admin Analytics', path: '/admin', icon: BarChart3, admin: true });
+  }
+
+  const activeNavLinks = user ? userNavLinks : guestNavLinks;
 
   const isActive = (path) => location.pathname === path;
 
   return (
-    <nav className="sticky top-0 z-50 glass-panel border-b border-slate-800 backdrop-blur-md bg-slate-950/80">
+    <nav className="sticky top-0 z-50 glass-panel border-b border-slate-800 backdrop-blur-md bg-slate-950/85">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           {/* Logo */}
@@ -59,7 +74,7 @@ const Navbar = () => {
 
           {/* Desktop Navigation Links */}
           <div className="hidden md:flex items-center space-x-1">
-            {navLinks.map((link) => {
+            {activeNavLinks.map((link) => {
               const Icon = link.icon;
               const active = isActive(link.path);
               return (
@@ -74,6 +89,11 @@ const Navbar = () => {
                 >
                   <Icon className={`w-4 h-4 ${active ? 'text-indigo-400' : 'text-slate-400'}`} />
                   <span>{link.name}</span>
+                  {link.admin && (
+                    <span className="px-1.5 py-0.5 text-[9px] bg-purple-500/20 text-purple-300 rounded font-bold uppercase tracking-wider">
+                      Admin
+                    </span>
+                  )}
                 </Link>
               );
             })}
@@ -81,13 +101,15 @@ const Navbar = () => {
 
           {/* Right Action CTA & Profile */}
           <div className="hidden md:flex items-center space-x-4">
-            <Link
-              to="/create-trip"
-              className="gradient-button text-white px-4 py-2 rounded-lg text-sm font-semibold flex items-center space-x-2 shadow-md shadow-indigo-600/20 hover:scale-[1.02] active:scale-[0.98]"
-            >
-              <PlusCircle className="w-4 h-4" />
-              <span>Plan a Trip</span>
-            </Link>
+            {user && (
+              <Link
+                to="/create-trip"
+                className="gradient-button text-white px-4 py-2 rounded-lg text-sm font-semibold flex items-center space-x-2 shadow-md shadow-indigo-600/20 hover:scale-[1.02] active:scale-[0.98]"
+              >
+                <PlusCircle className="w-4 h-4" />
+                <span>Plan a Trip</span>
+              </Link>
+            )}
 
             {user ? (
               <div className="flex items-center space-x-3 pl-2 border-l border-slate-800">
@@ -100,7 +122,14 @@ const Navbar = () => {
                     alt={user.firstName}
                     className="w-8 h-8 rounded-full object-cover ring-2 ring-indigo-500/40"
                   />
-                  <span className="text-sm font-medium text-slate-200 hidden lg:inline">{user.firstName}</span>
+                  <div className="hidden lg:flex flex-col text-left">
+                    <span className="text-xs font-semibold text-slate-200 leading-tight">
+                      {user.firstName}
+                    </span>
+                    <span className="text-[10px] text-indigo-400 uppercase font-bold tracking-wider">
+                      {user.role}
+                    </span>
+                  </div>
                 </Link>
                 <button
                   onClick={handleLogout}
@@ -120,7 +149,7 @@ const Navbar = () => {
                 </Link>
                 <Link
                   to="/register"
-                  className="bg-slate-800 hover:bg-slate-700 text-white px-3 py-2 rounded-lg text-sm font-medium border border-slate-700 transition-colors"
+                  className="gradient-button text-white px-4 py-2 rounded-lg text-sm font-semibold shadow-md shadow-indigo-600/20"
                 >
                   Register
                 </Link>
@@ -143,7 +172,7 @@ const Navbar = () => {
       {/* Mobile Navigation Menu */}
       {mobileMenuOpen && (
         <div className="md:hidden bg-slate-900 border-b border-slate-800 px-4 pt-2 pb-4 space-y-2">
-          {navLinks.map((link) => {
+          {activeNavLinks.map((link) => {
             const Icon = link.icon;
             return (
               <Link
@@ -158,32 +187,39 @@ const Navbar = () => {
               >
                 <Icon className="w-5 h-5 text-indigo-400" />
                 <span>{link.name}</span>
+                {link.admin && (
+                  <span className="ml-auto px-2 py-0.5 text-[10px] bg-purple-500/20 text-purple-300 rounded font-bold">
+                    Admin
+                  </span>
+                )}
               </Link>
             );
           })}
           <div className="pt-3 border-t border-slate-800 flex flex-col space-y-2">
-            <Link
-              to="/create-trip"
-              onClick={() => setMobileMenuOpen(false)}
-              className="gradient-button text-white w-full py-2.5 rounded-lg font-semibold flex items-center justify-center space-x-2"
-            >
-              <PlusCircle className="w-5 h-5" />
-              <span>Plan a Trip</span>
-            </Link>
+            {user && (
+              <Link
+                to="/create-trip"
+                onClick={() => setMobileMenuOpen(false)}
+                className="gradient-button text-white w-full py-2.5 rounded-lg font-semibold flex items-center justify-center space-x-2"
+              >
+                <PlusCircle className="w-5 h-5" />
+                <span>Plan a Trip</span>
+              </Link>
+            )}
 
             {user ? (
               <div className="flex items-center justify-between pt-2">
                 <Link
                   to="/profile"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="flex items-center space-x-2 text-slate-200 font-medium"
+                  className="flex items-center space-x-2 text-slate-200 font-medium text-sm"
                 >
                   <img
                     src={user.profileImage}
                     alt={user.firstName}
                     className="w-8 h-8 rounded-full object-cover"
                   />
-                  <span>{user.firstName} {user.lastName}</span>
+                  <span>{user.firstName} ({user.role})</span>
                 </Link>
                 <button
                   onClick={() => {
@@ -207,7 +243,7 @@ const Navbar = () => {
                 <Link
                   to="/register"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="text-center py-2 bg-indigo-600 rounded-lg text-sm text-white font-medium"
+                  className="text-center py-2 gradient-button rounded-lg text-sm text-white font-medium"
                 >
                   Register
                 </Link>

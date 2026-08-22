@@ -42,7 +42,7 @@ const ItineraryView = () => {
   const fetchTripDetails = async () => {
     try {
       setLoading(true);
-      const { data } = await api.get(`/detail/${tripId}`, { baseURL: '/api/trips' });
+      const { data } = await api.get(`/trips/detail/${tripId}`);
       setTripData(data);
     } catch (err) {
       console.error('Fetch trip detail error:', err);

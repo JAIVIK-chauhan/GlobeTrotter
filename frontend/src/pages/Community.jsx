@@ -14,6 +14,8 @@ import {
   Globe,
   Share2,
   CheckCircle,
+  Lock,
+  LogIn,
 } from 'lucide-react';
 
 const Community = () => {
@@ -38,7 +40,7 @@ const Community = () => {
       if (search) params.search = search;
       if (destinationFilter) params.destination = destinationFilter;
 
-      const { data } = await api.get('/public', { baseURL: '/api/trips', params });
+      const { data } = await api.get('/trips/public', { params });
       setTrips(data);
     } catch (err) {
       console.error('Error fetching public community trips:', err);
@@ -48,10 +50,14 @@ const Community = () => {
   };
 
   const handleCopyTrip = async (tripId) => {
+    if (!user) {
+      navigate('/login');
+      return;
+    }
+
     try {
       setCopyingId(tripId);
-      const targetUserId = user ? user._id : '6a894a6da1ab3bc204cc6aa8';
-      const { data } = await api.post(`/trips/copy/${tripId}`, { userId: targetUserId });
+      const { data } = await api.post(`/trips/copy/${tripId}`, { userId: user._id });
       setCopiedTripMessage(`Successfully copied trip! Redirecting to builder...`);
       setTimeout(() => {
         navigate(`/builder/${data._id}`);
@@ -78,6 +84,18 @@ const Community = () => {
               Explore public plans published by fellow travelers, read itinerary breakdowns, and copy trips to your account.
             </p>
           </div>
+
+          {!user && (
+            <div className="flex items-center space-x-3 bg-amber-500/10 border border-amber-500/30 p-3 rounded-2xl text-xs text-amber-300">
+              <Lock className="w-4 h-4 shrink-0" />
+              <div>
+                <span>Read-Only Guest Mode. </span>
+                <Link to="/login" className="font-bold underline text-white hover:text-amber-200">
+                  Sign in to copy trips
+                </Link>
+              </div>
+            </div>
+          )}
         </div>
 
         {copiedTripMessage && (
@@ -187,20 +205,31 @@ const Community = () => {
                       <ArrowRight className="w-3.5 h-3.5" />
                     </Link>
 
-                    <button
-                      onClick={() => handleCopyTrip(trip._id)}
-                      disabled={copyingId === trip._id}
-                      className="flex-1 gradient-button text-white py-2.5 rounded-xl text-xs font-bold flex items-center justify-center space-x-1 shadow-md"
-                    >
-                      {copyingId === trip._id ? (
-                        <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
-                      ) : (
-                        <>
-                          <Copy className="w-3.5 h-3.5" />
-                          <span>Copy Trip</span>
-                        </>
-                      )}
-                    </button>
+                    {user ? (
+                      <button
+                        onClick={() => handleCopyTrip(trip._id)}
+                        disabled={copyingId === trip._id}
+                        className="flex-1 gradient-button text-white py-2.5 rounded-xl text-xs font-bold flex items-center justify-center space-x-1 shadow-md"
+                      >
+                        {copyingId === trip._id ? (
+                          <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                        ) : (
+                          <>
+                            <Copy className="w-3.5 h-3.5" />
+                            <span>Copy Trip</span>
+                          </>
+                        )}
+                      </button>
+                    ) : (
+                      <Link
+                        to="/login"
+                        className="flex-1 bg-slate-900 hover:bg-slate-800 text-indigo-400 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-center space-x-1 border border-slate-800"
+                        title="Sign in to copy trip"
+                      >
+                        <LogIn className="w-3.5 h-3.5" />
+                        <span>Login to Copy</span>
+                      </Link>
+                    )}
                   </div>
                 </div>
               </div>

@@ -21,23 +21,41 @@ const seedData = async () => {
 
     console.log('Cleared existing database data.');
 
-    // 1. Create Demo User
-    const hashedPassword = await bcrypt.hash('password123', 10);
+    // 1. Create Super-Admin Account (JinilAdmin)
+    const adminHashedPassword = await bcrypt.hash('jinil1234', 10);
+    const adminUser = await User.create({
+      firstName: 'Jinil',
+      lastName: 'Admin',
+      email: 'jiniladmin', // Also allows string JinilAdmin login
+      password: adminHashedPassword,
+      role: 'admin',
+      phone: '+1-800-ADMIN-GT',
+      city: 'San Francisco',
+      country: 'USA',
+      profileImage: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80',
+      additionalInfo: 'Super Admin of Globe Trotter platform.',
+    });
+
+    console.log(`Created Super-Admin User: JinilAdmin (ID: ${adminUser._id})`);
+
+    // 2. Create Regular Demo User
+    const userHashedPassword = await bcrypt.hash('password123', 10);
     const demoUser = await User.create({
       firstName: 'Alex',
       lastName: 'Morgan',
       email: 'demo@globetrotter.com',
-      password: hashedPassword,
+      password: userHashedPassword,
+      role: 'user',
       phone: '+1-555-0199',
       city: 'San Francisco',
       country: 'USA',
-      profileImage: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80',
+      profileImage: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=400&q=80',
       additionalInfo: 'Passionate globetrotter, photographer, and culture enthusiast.',
     });
 
     console.log(`Created Demo User: ${demoUser.email} (ID: ${demoUser._id})`);
 
-    // 2. Core 10 Cities Seed Data
+    // 3. Core 10 Cities Seed Data
     const citiesData = [
       {
         name: 'Ahmedabad',
@@ -277,14 +295,6 @@ const seedData = async () => {
             duration: '4 hours',
             image: 'https://images.unsplash.com/photo-1499856871958-5b9627545d1a?auto=format&fit=crop&w=500&q=80',
           },
-          {
-            name: 'Seine River Evening Dinner Cruise',
-            description: 'Glide past illuminated monuments while tasting French wine.',
-            category: 'Food',
-            estimatedCost: 110,
-            duration: '2.5 hours',
-            image: 'https://images.unsplash.com/photo-1520939817895-060bdef4fe17?auto=format&fit=crop&w=500&q=80',
-          },
         ],
       },
       {
@@ -303,14 +313,6 @@ const seedData = async () => {
             estimatedCost: 45,
             duration: '3 hours',
             image: 'https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?auto=format&fit=crop&w=500&q=80',
-          },
-          {
-            name: 'London Eye Flight',
-            description: 'Giant Ferris wheel offering 360-degree views of Big Ben and Parliament.',
-            category: 'Sightseeing',
-            estimatedCost: 40,
-            duration: '1 hour',
-            image: 'https://images.unsplash.com/photo-1529655683826-aba9b3e77383?auto=format&fit=crop&w=500&q=80',
           },
         ],
       },
@@ -331,14 +333,6 @@ const seedData = async () => {
             duration: '2 hours',
             image: 'https://images.unsplash.com/photo-1512453979798-5ea266f8880c?auto=format&fit=crop&w=500&q=80',
           },
-          {
-            name: 'Desert Safari & BBQ Camp',
-            description: 'Dune bashing 4x4 ride, camel riding, henna painting, and dinner show.',
-            category: 'Adventure',
-            estimatedCost: 95,
-            duration: '6 hours',
-            image: 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=500&q=80',
-          },
         ],
       },
     ];
@@ -352,11 +346,10 @@ const seedData = async () => {
       cityMap[c.name] = c;
     });
 
-    // Save initial saved destinations for demo user
     demoUser.savedDestinations = [cityMap['Paris']._id, cityMap['Jaipur']._id, cityMap['Dubai']._id];
     await demoUser.save();
 
-    // 3. Create Sample Trips
+    // 4. Create Sample Trips
     const sampleTrips = [
       {
         userId: demoUser._id,
@@ -459,42 +452,6 @@ const seedData = async () => {
         ],
         expenses: [
           { category: 'transport', description: 'Eurostar Paris to London', amount: 150, expenseDate: new Date('2026-08-24') },
-          { category: 'food', description: 'French Bakery Breakfast', amount: 35, expenseDate: new Date('2026-08-21') },
-        ],
-      },
-      {
-        userId: demoUser._id,
-        name: 'Goa Coastal & Beach Holiday',
-        description: 'Sun, surf, seafood, and historic Latin quarter walks in tropical Goa.',
-        startDate: new Date('2026-04-01'),
-        endDate: new Date('2026-04-06'),
-        budget: 900,
-        coverImage: cityMap['Goa'].image,
-        status: 'completed',
-        isPublic: true,
-        shareCode: 'GOA-SUN-SEA-2026',
-        stops: [
-          {
-            city: cityMap['Goa']._id,
-            startDate: new Date('2026-04-01'),
-            endDate: new Date('2026-04-06'),
-            stopOrder: 1,
-            budget: 900,
-            activities: [
-              {
-                activityId: cityMap['Goa'].activities[0]._id,
-                name: 'Baga & Calangute Water Sports',
-                date: new Date('2026-04-02'),
-                time: '02:00 PM',
-                cost: 50,
-                notes: 'Parasailing experience.',
-              },
-            ],
-          },
-        ],
-        expenses: [
-          { category: 'accommodation', description: 'Beachfront Resort Goa', amount: 450, expenseDate: new Date('2026-04-01') },
-          { category: 'activity', description: 'Scuba Diving Session', amount: 120, expenseDate: new Date('2026-04-03') },
         ],
       },
     ];
@@ -503,9 +460,8 @@ const seedData = async () => {
     console.log(`Inserted ${insertedTrips.length} sample trips.`);
 
     console.log('\n--- SEEDING COMPLETED SUCCESSFULLY ---');
-    console.log('Demo Account: demo@globetrotter.com / password123');
-    console.log('Total Cities:', insertedCities.length);
-    console.log('Total Sample Trips:', insertedTrips.length);
+    console.log('Super-Admin Account: JinilAdmin / jinil1234 (Role: admin)');
+    console.log('Demo User Account: demo@globetrotter.com / password123 (Role: user)');
 
     process.exit(0);
   } catch (error) {

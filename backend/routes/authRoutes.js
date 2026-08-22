@@ -35,6 +35,7 @@ router.post('/register', async (req, res) => {
       lastName,
       email: email.toLowerCase(),
       password: hashedPassword,
+      role: 'user',
       phone: phone || '',
       city: city || '',
       country: country || '',
@@ -49,6 +50,7 @@ router.post('/register', async (req, res) => {
       firstName: user.firstName,
       lastName: user.lastName,
       email: user.email,
+      role: user.role,
       phone: user.phone,
       city: user.city,
       country: user.country,
@@ -70,17 +72,23 @@ router.post('/login', async (req, res) => {
     const { email, password } = req.body;
 
     if (!email || !password) {
-      return res.status(400).json({ message: 'Please provide email and password' });
+      return res.status(400).json({ message: 'Please provide email/username and password' });
     }
 
-    const user = await User.findOne({ email: email.toLowerCase() });
+    const cleanInput = email.toLowerCase().trim();
+
+    // Match either email or username/email string
+    const user = await User.findOne({
+      $or: [{ email: cleanInput }, { email: email.trim() }],
+    });
+
     if (!user) {
-      return res.status(401).json({ message: 'Invalid email or password' });
+      return res.status(401).json({ message: 'Invalid credentials' });
     }
 
     const isMatch = await bcrypt.compare(password, user.password);
     if (!isMatch) {
-      return res.status(401).json({ message: 'Invalid email or password' });
+      return res.status(401).json({ message: 'Invalid credentials' });
     }
 
     const token = generateToken(user._id);
@@ -90,6 +98,7 @@ router.post('/login', async (req, res) => {
       firstName: user.firstName,
       lastName: user.lastName,
       email: user.email,
+      role: user.role || 'user',
       phone: user.phone,
       city: user.city,
       country: user.country,

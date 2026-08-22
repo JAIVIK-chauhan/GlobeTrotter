@@ -3,10 +3,15 @@ const router = express.Router();
 const User = require('../models/User');
 const City = require('../models/City');
 const Trip = require('../models/Trip');
+const { protect, adminOnly } = require('../middleware/authMiddleware');
+
+// Protect all admin endpoints with authentication and adminOnly role guard
+router.use(protect);
+router.use(adminOnly);
 
 // @route   GET /api/admin/analytics
 // @desc    Get dashboard metrics & visual data representations for Screen 12
-// @access  Public / Admin
+// @access  Private / Admin
 router.get('/analytics', async (req, res) => {
   try {
     const totalUsers = await User.countDocuments();
@@ -104,7 +109,7 @@ router.get('/analytics', async (req, res) => {
 
 // @route   GET /api/admin/users
 // @desc    Get all users list for admin management
-// @access  Public / Admin
+// @access  Private / Admin
 router.get('/users', async (req, res) => {
   try {
     const users = await User.find({}).select('-password').sort({ createdAt: -1 });
@@ -117,7 +122,7 @@ router.get('/users', async (req, res) => {
 
 // @route   DELETE /api/admin/users/:id
 // @desc    Delete a user by admin
-// @access  Public / Admin
+// @access  Private / Admin
 router.delete('/users/:id', async (req, res) => {
   try {
     const user = await User.findById(req.params.id);

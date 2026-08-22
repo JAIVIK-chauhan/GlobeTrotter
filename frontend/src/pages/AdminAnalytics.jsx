@@ -43,8 +43,8 @@ const AdminAnalytics = () => {
     try {
       setLoading(true);
       const [analyticsRes, usersRes] = await Promise.all([
-        api.get('/analytics', { baseURL: '/api/admin' }),
-        api.get('/users', { baseURL: '/api/admin' }),
+        api.get('/admin/analytics'),
+        api.get('/admin/users'),
       ]);
       setAnalyticsData(analyticsRes.data);
       setUsersList(usersRes.data);
@@ -58,7 +58,7 @@ const AdminAnalytics = () => {
   const handleDeleteUser = async (userId) => {
     if (window.confirm('Are you sure you want to delete this user and associated trips?')) {
       try {
-        await api.delete(`/users/${userId}`, { baseURL: '/api/admin' });
+        await api.delete(`/admin/users/${userId}`);
         setUsersList(usersList.filter((u) => u._id !== userId));
       } catch (err) {
         console.error('Delete user error:', err);
